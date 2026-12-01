@@ -1,0 +1,41 @@
+<idea-plugin>
+    <id>com.gitlab.mr.counter</id>
+    <name>GitLab Merge Request Counter</name>
+    <vendor>GitLab Counter Team</vendor>
+
+    <description><![CDATA[
+    <b>GitLab Merge Request Counter</b><br>
+    Zeigt die Anzahl deiner offenen GitLab Merge Requests direkt als Statusleisten-Widget mit Ampel-Farbindikator an.<br>
+    <ul>
+        <li>🟢 <b>Grün:</b> 0 offene MRs</li>
+        <li>🟡 <b>Gelb:</b> 1–3 offene MRs</li>
+        <li>🔴 <b>Rot:</b> >3 offene MRs</li>
+    </ul>
+    Klick auf das Widget öffnet ein Popup mit allen Details und Direktlinks zu GitLab.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Status Bar Widget -->
+        <statusBarWidgetFactory
+                id="GitlabStatusBarWidgetFactory"
+                implementation="com.gitlab.mr.counter.ui.GitlabStatusBarWidgetFactory"
+                order="after positionWidget"/>
+
+        <!-- Settings Configurable -->
+        <applicationConfigurable
+                parentId="tools"
+                instance="com.gitlab.mr.counter.settings.GitlabSettingsConfigurable"
+                id="com.gitlab.mr.counter.settings.GitlabSettingsConfigurable"
+                displayName="GitLab MR Counter"/>
+
+        <!-- Application Service for Settings -->
+        <applicationService
+                serviceImplementation="com.gitlab.mr.counter.settings.GitlabSettingsState"/>
+
+        <!-- Polling / API Service -->
+        <applicationService
+                serviceImplementation="com.gitlab.mr.counter.service.GitlabPollingService"/>
+    </extensions>
+</idea-plugin>

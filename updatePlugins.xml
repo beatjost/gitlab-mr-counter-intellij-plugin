@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugins>
+    <plugin id="com.gitlab.mr.counter" url="https://dein-server.example.com/plugins/gitlab-mr-counter-intellij-1.1.0.zip" version="1.1.0">
+        <name>GitLab Merge Request Counter</name>
+        <description><![CDATA[
+        Zeigt die Anzahl deiner offenen GitLab Merge Requests in der Statusleiste von IntelliJ IDEA an,
+        mit Farbindikator (Ampelsystem) und direktem Dropdown-Popup für schnellen Zugriff.
+        ]]></description>
+        <change-notes><![CDATA[
+        Version 1.1.0: Filter options to exclude already approved MRs and Drafts/WIP.
+        ]]></change-notes>
+        <idea-version since-build="242" />
+        <vendor>Beat Jost</vendor>
+    </plugin>
+</plugins>
