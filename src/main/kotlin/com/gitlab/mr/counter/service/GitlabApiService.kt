@@ -1,5 +1,6 @@
 package com.gitlab.mr.counter.service
 
+import com.gitlab.mr.counter.GitlabBundle
 import com.gitlab.mr.counter.model.GitlabApprovalResponse
 import com.gitlab.mr.counter.model.GitlabAuthor
 import com.gitlab.mr.counter.model.GitlabFetchResult
@@ -51,9 +52,9 @@ class GitlabApiService {
         if (response.statusCode() in 200..299) {
             return gson.fromJson(response.body(), GitlabUser::class.java)
         } else if (response.statusCode() == 401 || response.statusCode() == 403) {
-            throw IllegalStateException("Ungültiger Token oder unzureichende Berechtigungen (HTTP ${response.statusCode()}).")
+            throw IllegalStateException(GitlabBundle.message("api.error.unauthorized", response.statusCode()))
         } else {
-            throw IllegalStateException("GitLab Fehler beim Benutzerabruf (HTTP ${response.statusCode()}): ${response.body()}")
+            throw IllegalStateException(GitlabBundle.message("api.error.user.fetch", response.statusCode(), response.body()))
         }
     }
 
@@ -69,7 +70,7 @@ class GitlabApiService {
         if (token.isBlank()) {
             return GitlabFetchResult(
                 success = false,
-                errorMessage = "Kein GitLab-Token hinterlegt. Bitte in den Einstellungen konfigurieren."
+                errorMessage = GitlabBundle.message("api.error.no.token")
             )
         }
 
@@ -187,7 +188,7 @@ class GitlabApiService {
         } catch (e: Exception) {
             return GitlabFetchResult(
                 success = false,
-                errorMessage = e.message ?: "Unbekannter Fehler bei der GitLab-Abfrage."
+                errorMessage = e.message ?: GitlabBundle.message("api.error.unknown")
             )
         }
     }

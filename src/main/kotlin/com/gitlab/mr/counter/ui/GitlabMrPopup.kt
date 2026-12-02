@@ -1,5 +1,6 @@
 package com.gitlab.mr.counter.ui
 
+import com.gitlab.mr.counter.GitlabBundle
 import com.gitlab.mr.counter.model.GitlabFetchResult
 import com.gitlab.mr.counter.model.GitlabMergeRequest
 import com.gitlab.mr.counter.service.GitlabPollingService
@@ -45,7 +46,7 @@ object GitlabMrPopup {
             val u = result.currentUser
             if (!u.name.isNullOrBlank()) "${u.name} (@${u.username})" else "@${u.username}"
         } else {
-            "GitLab Merge Requests"
+            GitlabBundle.message("popup.title")
         }
 
         val titleLabel = JBLabel(userText).apply {
@@ -56,11 +57,11 @@ object GitlabMrPopup {
             isOpaque = false
         }
 
-        val refreshLink = JBLabel("<html><a href=''>Aktualisieren</a></html>").apply {
+        val refreshLink = JBLabel("<html><a href=''>${GitlabBundle.message("popup.action.refresh")}</a></html>").apply {
             cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
         }
 
-        val settingsLink = JBLabel("<html><a href=''>Einstellungen</a></html>").apply {
+        val settingsLink = JBLabel("<html><a href=''>${GitlabBundle.message("popup.action.settings")}</a></html>").apply {
             cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
         }
 
@@ -84,7 +85,7 @@ object GitlabMrPopup {
 
         object : ClickListener() {
             override fun onClick(event: MouseEvent, clickCount: Int): Boolean {
-                refreshLink.text = "<html><i>Lade...</i></html>"
+                refreshLink.text = "<html><i>${GitlabBundle.message("popup.loading")}</i></html>"
                 GitlabPollingService.instance.refreshAsync {
                     popupInstance?.cancel()
                     show(project, relativeTo)
@@ -99,7 +100,7 @@ object GitlabMrPopup {
                 isOpaque = false
                 border = JBUI.Borders.empty(20)
             }
-            val msg = result?.errorMessage ?: "Noch keine Daten geladen."
+            val msg = result?.errorMessage ?: GitlabBundle.message("popup.no.data")
             val errLabel = JBLabel("<html><center style='color:#dc3545;'>$msg</center></html>", SwingConstants.CENTER)
             errorPanel.add(errLabel)
             contentPanel.add(errorPanel, BorderLayout.CENTER)
@@ -108,7 +109,7 @@ object GitlabMrPopup {
                 isOpaque = false
                 border = JBUI.Borders.empty(20)
             }
-            val emptyLabel = JBLabel("<html><center>🎉 <b>Alles erledigt!</b><br><span style='color:gray;'>Keine offenen Merge Requests zur Review vorhanden.</span></center></html>", SwingConstants.CENTER)
+            val emptyLabel = JBLabel(GitlabBundle.message("popup.empty.state"), SwingConstants.CENTER)
             emptyPanel.add(emptyLabel)
             contentPanel.add(emptyPanel, BorderLayout.CENTER)
         } else {
@@ -147,9 +148,9 @@ object GitlabMrPopup {
             isOpaque = false
         }
         val countText = when (val c = result?.mergeRequests?.size ?: 0) {
-            0 -> "0 offene Merge Requests"
-            1 -> "1 offener Merge Request"
-            else -> "$c offene Merge Requests"
+            0 -> GitlabBundle.message("popup.footer.count.zero")
+            1 -> GitlabBundle.message("popup.footer.count.one")
+            else -> GitlabBundle.message("popup.footer.count.multiple", c)
         }
         val countLabel = JBLabel(countText).apply {
             foreground = JBColor.GRAY
@@ -160,7 +161,7 @@ object GitlabMrPopup {
 
         popupInstance = JBPopupFactory.getInstance()
             .createComponentPopupBuilder(contentPanel, null)
-            .setTitle("GitLab Merge Requests")
+            .setTitle(GitlabBundle.message("popup.title"))
             .setMovable(true)
             .setResizable(true)
             .setRequestFocus(true)
@@ -202,7 +203,7 @@ object GitlabMrPopup {
                 append(value.relationType ?: "")
                 if (isApprovedByMe) {
                     if (isNotEmpty()) append(" • ")
-                    append("Genehmigt")
+                    append(GitlabBundle.message("popup.relation.approved"))
                 }
             }
             val relationLabel = JBLabel(relationText).apply {
@@ -229,9 +230,9 @@ object GitlabMrPopup {
             }
 
             // Bottom row: Author and relative time
-            val authorName = value.author?.name ?: value.author?.username ?: "Unbekannt"
+            val authorName = value.author?.name ?: value.author?.username ?: GitlabBundle.message("popup.author.unknown")
             val timeAgo = formatTimeAgo(value.updatedAt)
-            val metaLabel = JBLabel("<html><span style='color:gray;'>von <b>${escapeHtml(authorName)}</b> &bull; $timeAgo</span></html>").apply {
+            val metaLabel = JBLabel(GitlabBundle.message("popup.meta.author", escapeHtml(authorName), timeAgo)).apply {
                 font = font.deriveFont(10f)
             }
 
@@ -253,10 +254,10 @@ object GitlabMrPopup {
                 val instant = Instant.parse(isoString)
                 val duration = Duration.between(instant, Instant.now())
                 when {
-                    duration.toMinutes() < 1 -> "gerade eben"
-                    duration.toMinutes() < 60 -> "vor ${duration.toMinutes()}m"
-                    duration.toHours() < 24 -> "vor ${duration.toHours()}h"
-                    else -> "vor ${duration.toDays()}d"
+                    duration.toMinutes() < 1 -> GitlabBundle.message("time.just.now")
+                    duration.toMinutes() < 60 -> GitlabBundle.message("time.minutes.ago", duration.toMinutes())
+                    duration.toHours() < 24 -> GitlabBundle.message("time.hours.ago", duration.toHours())
+                    else -> GitlabBundle.message("time.days.ago", duration.toDays())
                 }
             } catch (e: Exception) {
                 ""

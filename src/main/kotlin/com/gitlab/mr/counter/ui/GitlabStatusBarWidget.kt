@@ -1,5 +1,6 @@
 package com.gitlab.mr.counter.ui
 
+import com.gitlab.mr.counter.GitlabBundle
 import com.gitlab.mr.counter.model.GitlabFetchResult
 import com.gitlab.mr.counter.service.GitlabPollingService
 import com.intellij.openapi.project.Project
@@ -56,7 +57,7 @@ class GitlabStatusBarWidget(private val project: Project) : CustomStatusBarWidge
 
     private fun updateDisplay(result: GitlabFetchResult) {
         if (!result.success) {
-            widgetPanel.setStatus("!", StatusType.ERROR, result.errorMessage ?: "Fehler")
+            widgetPanel.setStatus("!", StatusType.ERROR, result.errorMessage ?: GitlabBundle.message("widget.status.error"))
         } else {
             val count = result.mergeRequests.size
             val type = when {
@@ -65,9 +66,9 @@ class GitlabStatusBarWidget(private val project: Project) : CustomStatusBarWidge
                 else -> StatusType.RED
             }
             val tooltip = when (count) {
-                0 -> "GitLab: Keine offenen Merge Requests"
-                1 -> "GitLab: 1 offener Merge Request"
-                else -> "GitLab: $count offene Merge Requests"
+                0 -> GitlabBundle.message("widget.tooltip.zero")
+                1 -> GitlabBundle.message("widget.tooltip.one")
+                else -> GitlabBundle.message("widget.tooltip.multiple", count)
             }
             widgetPanel.setStatus(count.toString(), type, tooltip)
         }

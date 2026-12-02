@@ -14,6 +14,8 @@
     Klick auf das Widget öffnet ein Popup mit allen Details und Direktlinks zu GitLab.
     ]]></description>
 
+    <resource-bundle>messages.GitlabBundle</resource-bundle>
+
     <depends>com.intellij.modules.platform</depends>
 
     <extensions defaultExtensionNs="com.intellij">
@@ -28,7 +30,7 @@
                 parentId="tools"
                 instance="com.gitlab.mr.counter.settings.GitlabSettingsConfigurable"
                 id="com.gitlab.mr.counter.settings.GitlabSettingsConfigurable"
-                displayName="GitLab MR Counter"/>
+                key="settings.display.name"/>
 
         <!-- Application Service for Settings -->
         <applicationService

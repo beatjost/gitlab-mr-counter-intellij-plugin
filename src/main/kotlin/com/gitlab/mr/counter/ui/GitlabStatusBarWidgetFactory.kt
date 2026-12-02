@@ -1,5 +1,6 @@
 package com.gitlab.mr.counter.ui
 
+import com.gitlab.mr.counter.GitlabBundle
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.StatusBar
 import com.intellij.openapi.wm.StatusBarWidget
@@ -9,7 +10,7 @@ class GitlabStatusBarWidgetFactory : StatusBarWidgetFactory {
 
     override fun getId(): String = GitlabStatusBarWidget.WIDGET_ID
 
-    override fun getDisplayName(): String = "GitLab MR Counter"
+    override fun getDisplayName(): String = GitlabBundle.message("widget.factory.display.name")
 
     override fun isAvailable(project: Project): Boolean = true
 

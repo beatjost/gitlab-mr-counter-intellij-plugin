@@ -1,5 +1,6 @@
 package com.gitlab.mr.counter.settings
 
+import com.gitlab.mr.counter.GitlabBundle
 import com.gitlab.mr.counter.service.GitlabApiService
 import com.gitlab.mr.counter.service.GitlabPollingService
 import com.intellij.openapi.options.SearchableConfigurable
@@ -24,13 +25,13 @@ class GitlabSettingsConfigurable : SearchableConfigurable {
     private val urlField = JBTextField("https://gitlab.com")
     private val tokenField = JBPasswordField()
     private val intervalSpinner = JSpinner(SpinnerNumberModel(2, 1, 60, 1))
-    private val includeAssignedBox = JBCheckBox("Mir zugewiesene Merge Requests berücksichtigen (Assigned)", true)
-    private val includeReviewerBox = JBCheckBox("Merge Requests berücksichtigen, bei denen ich Reviewer bin (Reviewer)", true)
-    private val includeAuthoredBox = JBCheckBox("Selbst erstellte offene Merge Requests einschliessen (Author)", false)
-    private val excludeApprovedBox = JBCheckBox("Bereits von mir genehmigte MRs ausblenden (Approved)", false)
-    private val excludeDraftsBox = JBCheckBox("Drafts / WIP Merge Requests ausblenden", false)
+    private val includeAssignedBox = JBCheckBox(GitlabBundle.message("settings.include.assigned"), true)
+    private val includeReviewerBox = JBCheckBox(GitlabBundle.message("settings.include.reviewer"), true)
+    private val includeAuthoredBox = JBCheckBox(GitlabBundle.message("settings.include.authored"), false)
+    private val excludeApprovedBox = JBCheckBox(GitlabBundle.message("settings.exclude.approved"), false)
+    private val excludeDraftsBox = JBCheckBox(GitlabBundle.message("settings.exclude.drafts"), false)
 
-    private val testConnectionButton = JButton("Verbindung testen")
+    private val testConnectionButton = JButton(GitlabBundle.message("settings.test.connection"))
     private val testStatusLabel = JBLabel("")
 
     private var mainPanel: JPanel? = null
@@ -38,19 +39,19 @@ class GitlabSettingsConfigurable : SearchableConfigurable {
 
     override fun getId(): String = "com.gitlab.mr.counter.settings.GitlabSettingsConfigurable"
 
-    override fun getDisplayName(): String = "GitLab MR Counter"
+    override fun getDisplayName(): String = GitlabBundle.message("settings.display.name")
 
     override fun createComponent(): JComponent {
         testConnectionButton.addActionListener {
             val url = urlField.text.trim()
             val token = String(tokenField.password).trim()
             if (token.isEmpty()) {
-                testStatusLabel.text = "Bitte gib zuerst einen Token ein."
+                testStatusLabel.text = GitlabBundle.message("settings.test.token.required")
                 testStatusLabel.foreground = JBColor.RED
                 return@addActionListener
             }
 
-            testStatusLabel.text = "Verbindung wird geprüft..."
+            testStatusLabel.text = GitlabBundle.message("settings.test.testing")
             testStatusLabel.foreground = JBColor.GRAY
 
             testConnectionButton.isEnabled = false
@@ -59,10 +60,10 @@ class GitlabSettingsConfigurable : SearchableConfigurable {
                 com.intellij.openapi.application.ApplicationManager.getApplication().invokeLater {
                     testConnectionButton.isEnabled = true
                     result.onSuccess { user ->
-                        testStatusLabel.text = "Erfolgreich verbunden als @${user.username} (${user.name ?: ""})"
+                        testStatusLabel.text = GitlabBundle.message("settings.test.success", user.username, user.name ?: "")
                         testStatusLabel.foreground = JBColor(0x28a745, 0x57a64a)
                     }.onFailure { ex ->
-                        testStatusLabel.text = "Verbindungsfehler: ${ex.message}"
+                        testStatusLabel.text = GitlabBundle.message("settings.test.error", ex.message ?: "")
                         testStatusLabel.foreground = JBColor.RED
                     }
                 }
@@ -75,15 +76,15 @@ class GitlabSettingsConfigurable : SearchableConfigurable {
             add(testStatusLabel)
         }
 
-        val hintLabel = JBLabel("<html><small style='color:gray;'>Erstelle einen Personal Access Token in GitLab (Preferences &rarr; Access Tokens) mit Scope <code>read_api</code> oder <code>api</code>.</small></html>")
+        val hintLabel = JBLabel(GitlabBundle.message("settings.token.hint"))
 
         mainPanel = FormBuilder.createFormBuilder()
-            .addLabeledComponent(JBLabel("GitLab Instanz URL:"), urlField, 1, false)
-            .addLabeledComponent(JBLabel("Personal Access Token:"), tokenField, 1, false)
+            .addLabeledComponent(JBLabel(GitlabBundle.message("settings.gitlab.url")), urlField, 1, false)
+            .addLabeledComponent(JBLabel(GitlabBundle.message("settings.personal.access.token")), tokenField, 1, false)
             .addComponentToRightColumn(hintLabel, 1)
             .addComponentToRightColumn(testPanel, 1)
             .addSeparator(10)
-            .addLabeledComponent(JBLabel("Abfrage-Intervall (Minuten):"), intervalSpinner, 1, false)
+            .addLabeledComponent(JBLabel(GitlabBundle.message("settings.poll.interval")), intervalSpinner, 1, false)
             .addSeparator(10)
             .addComponent(includeAssignedBox, 1)
             .addComponent(includeReviewerBox, 1)

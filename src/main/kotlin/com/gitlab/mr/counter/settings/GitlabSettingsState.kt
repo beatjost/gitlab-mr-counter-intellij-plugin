@@ -85,7 +85,7 @@ class GitlabSettingsState : PersistentStateComponent<GitlabSettingsState.State> 
     }
 
     private fun createCredentialAttributes(): CredentialAttributes {
-        return CredentialAttributes(generateServiceName("GitLab MR Counter", "GitLabToken"))
+        return CredentialAttributes(generateServiceName("GitLab MR Counter", "GitLabToken"), null)
     }
 
     companion object {
